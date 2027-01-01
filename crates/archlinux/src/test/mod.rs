@@ -129,3 +129,23 @@ async fn rate_mirror() -> Result<()> {
     assert!(res.is_ok());
     Ok(())
 }
+
+#[test]
+fn null_completion_pct_parses_as_zero() -> Result<()> {
+    let mut value: serde_json::Value = serde_json::from_str(LOCAL_SOURCE)?;
+    value["urls"][0]["completion_pct"] = serde_json::Value::Null;
+    let json = serde_json::to_string(&value)?;
+
+    let raw = crate::parse_raw(&json)?;
+    assert_eq!(raw.urls[0].completion_pct, 0.0);
+
+    let mirrors = crate::parse_local(&json)?;
+    let first = mirrors
+        .countries
+        .iter()
+        .flat_map(|country| &country.mirrors)
+        .find(|mirror| mirror.url == raw.urls[0].url)
+        .expect("mirror survives conversion");
+    assert_eq!(first.completion_pct, 0.0);
+    Ok(())
+}
