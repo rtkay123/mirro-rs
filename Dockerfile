@@ -1,4 +1,4 @@
-FROM alpine:3.24.4
+FROM alpine:3.25.1
 
 ENV RUSTFLAGS="-C target-feature=-crt-static"
 
@@ -12,7 +12,7 @@ COPY . .
 
 RUN /root/.cargo/bin/cargo build --release --all-features
 
-FROM alpine:3.24.4
+FROM alpine:3.25.1
 
 RUN apk add --no-cache libgcc
 
