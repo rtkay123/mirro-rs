@@ -39,6 +39,9 @@ pub struct RawMirror {
     /// The last successful synchronisation time.
     pub last_sync: Option<String>,
     /// Fraction of successful checks.
+    ///
+    /// The status API can report `null` here, which is read as `0.0` so the rest of the list still parses.
+    #[serde(deserialize_with = "null_completion_pct_as_zero")]
     pub completion_pct: f32,
     /// Average mirror synchronisation delay in seconds.
     pub delay: Option<i64>,
@@ -91,4 +94,11 @@ impl Display for Protocol {
             }
         )
     }
+}
+
+fn null_completion_pct_as_zero<'de, D>(deserializer: D) -> Result<f32, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(Option::<f32>::deserialize(deserializer)?.unwrap_or(0.0))
 }
